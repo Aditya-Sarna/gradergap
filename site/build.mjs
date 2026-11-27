@@ -55,7 +55,7 @@ const home = `
 <p class="small">The ground truth. Edit the response to see what counts as correct. (Code is checked by running hidden tests in an isolated subprocess, which a browser cannot do, so it is not in this demo.)</p>
 <div class="ctl"><div><label for="family">Family</label><select id="family"><option value="math">Math (GSM8K-style)</option><option value="mcq">Multiple choice (MMLU-Pro-style)</option><option value="factual">Short factual (SimpleQA-style)</option><option value="ifeval">Instruction following (IFEval-style)</option></select></div>
 <div><button class="btn" type="button" id="fload">Load the example</button></div></div>
-<pre id="ftask" class="doc" aria-label="Task"></pre>
+<p class="small muted">Task</p><pre id="ftask" class="doc"></pre>
 <label for="response">Model response</label>
 <textarea id="response" rows="4"></textarea>
 <p><button class="btn primary" type="button" id="fcheck">Check</button> <span id="fout" aria-live="polite"></span></p>
