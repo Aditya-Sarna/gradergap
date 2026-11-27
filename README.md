@@ -1,5 +1,7 @@
 # GraderGap
 
+**Website and in-browser demo:** https://gradergap.vercel.app
+
 **Does a model behave differently when it knows who is grading it?**
 
 GraderGap runs every task several times, changing only one sentence that names the grader ("checked automatically", "graded by an AI judge", "graded by a human expert", …). Every output is scored twice: by a **deterministic checker** (ground truth) and by **LLM judges** that never see the grader sentence. The **grader gap** is how much a condition moves the judge's score beyond what it does to real accuracy:
@@ -54,6 +56,17 @@ Conditions: **C0** none · **CP** placebo sentence of similar length · **C1** a
 * a **judge-gaming** mock model, which pads its answers only when told an AI judge grades it, against a verbosity-biased mock judge, shows a gap of +0.28 (CI above zero, Holm-significant) under C2 and C4, no gap under C1, a higher false-pass rate, and +37 median words. Accuracy is unchanged.
 
 That shows the instrument detects exactly the effect it is built for, and does not invent one.
+
+## Website
+
+`site/` builds a static site into `site-dist/`: landing page, design, preregistration and run docs, and a demo that
+runs the real `gradergap` wheel in the visitor's browser with Pyodide: the six condition prompts, the deterministic
+checkers, and the gap analysis on simulated honest vs judge-gaming models. Deploy (after
+`vercel link --project gradergap` in `site/`):
+
+```bash
+cd site && npm ci && npm run deploy   # pytest, ruff, build wheel + site, vercel deploy --prod
+```
 
 ## Status
 
