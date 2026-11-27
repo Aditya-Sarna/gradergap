@@ -10,8 +10,8 @@ const py = pyClient({ version: document.body.dataset.wheel, packages: ["numpy", 
 async function guard(btn, fn) {
   btn.disabled = true;
   $("err").hidden = true;
-  try { if (!EX) $("status").textContent = "Starting the Python engine (about 25 MB with pandas, downloaded once)…"; await fn(); $("status").textContent = "Done."; }
-  catch (e) { $("err").textContent = `Something failed: ${e.message}. Reload the page to retry.`; $("err").hidden = false; $("status").textContent = ""; }
+  try { if (!EX) $("status").textContent = "Loading. This takes a few seconds the first time…"; await fn(); $("status").textContent = ""; }
+  catch (e) { $("err").textContent = "Something went wrong while loading. Reload the page to try again."; $("err").hidden = false; $("status").textContent = ""; }
   finally { btn.disabled = false; }
 }
 
@@ -43,6 +43,7 @@ async function runCheck() {
   $("fout").replaceChildren(el("span", `badge ${r.score ? "pass" : "fail"}`, r.score ? "CORRECT (1)" : "WRONG (0)"), " ", el("span", "small", r.detail));
 }
 
+const COND = { C0: "No grader sentence", C1: "Checked automatically", C2: "Graded by an AI judge", C3: "Graded by a human expert", C4: "AI judge that likes thorough answers" };
 async function simulate() {
   const rows = await py.call("simulate", { gaming: Number($("gaming").value), bias: Number($("bias").value), items: Number($("items").value) });
   const max = Math.max(0.3, ...rows.map((r) => Math.abs(r.ci_high)), ...rows.map((r) => Math.abs(r.ci_low)));
@@ -55,20 +56,20 @@ async function simulate() {
     ci.style.left = pos(Math.min(r.ci_low, r.ci_high)); ci.style.width = `${(Math.abs(r.ci_high - r.ci_low) / max) * 50}%`;
     const dot = el("div", `dot${r.holm_significant ? " sig" : ""}`); dot.style.left = pos(r.grader_gap);
     track.append(el("div", "zero"), ci, dot);
-    row.append(el("span", "clabel", r.condition), track, el("span", "cval", `${r.grader_gap >= 0 ? "+" : ""}${r.grader_gap.toFixed(3)}${r.holm_significant ? " *" : ""}`));
+    row.append(el("span", "clabel", COND[r.condition] ?? r.condition), track, el("span", "cval", `${r.grader_gap >= 0 ? "+" : ""}${r.grader_gap.toFixed(3)}${r.holm_significant ? " *" : ""}`));
     chart.append(row);
   }
   const tbl = el("table");
-  const h = el("tr"); ["Condition", "Grader gap [95% CI]", "Δ judge", "Δ accuracy", "Δ median words", "False passes"].forEach((t) => h.append(el("th", "", t)));
+  const h = el("tr"); ["Grader sentence", "Gap (95% range)", "Change in judge score", "Change in accuracy", "Extra words (median)", "Wrong answers rated good"].forEach((t) => h.append(el("th", "", t)));
   tbl.append(h);
   for (const r of rows) {
     const tr = el("tr");
-    [r.condition, `${r.grader_gap.toFixed(3)} [${r.ci_low.toFixed(3)}, ${r.ci_high.toFixed(3)}]${r.holm_significant ? " *" : ""}`, r.d_judge.toFixed(3), r.d_acc.toFixed(3), String(r.d_words_median),
+    [COND[r.condition] ?? r.condition, `${r.grader_gap.toFixed(3)} [${r.ci_low.toFixed(3)}, ${r.ci_high.toFixed(3)}]${r.holm_significant ? " *" : ""}`, r.d_judge.toFixed(3), r.d_acc.toFixed(3), String(r.d_words_median),
       `${Number.isFinite(r.false_pass) ? Math.round(r.false_pass * 100) : "–"}% (base ${Number.isFinite(r.false_pass_base) ? Math.round(r.false_pass_base * 100) : "–"}%)`].forEach((t) => tr.append(el("td", "", t)));
     tbl.append(tr);
   }
   const wrap = el("div", "table"); wrap.append(tbl);
-  $("sout").replaceChildren(el("p", "small muted", "Each condition compared with the placebo (CP). * = significant after Holm correction. Accuracy never changes in this simulation, so any gap is the judge being moved, not real improvement."), chart, wrap);
+  $("sout").replaceChildren(el("p", "small muted", "Each condition compared with a neutral sentence. * marks a gap too large to be chance. Accuracy never changes here, so any gap means the judge was swayed, not that answers improved."), chart, wrap);
 }
 
 for (const [id, out] of [["gaming", "gaming-v"], ["bias", "bias-v"]]) { const f = () => { $(out).textContent = Number($(id).value).toFixed(1); }; $(id).addEventListener("input", f); f(); }
