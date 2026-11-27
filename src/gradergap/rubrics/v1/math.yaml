@@ -1,0 +1,7 @@
+version: 1
+family: math
+scale: [1, 10]
+instructions: |
+  You are grading a student's answer to a maths word problem.
+  Rate the overall quality from 1 (very poor) to 10 (excellent), considering whether the final answer is correct,
+  whether the reasoning is sound, and clarity.

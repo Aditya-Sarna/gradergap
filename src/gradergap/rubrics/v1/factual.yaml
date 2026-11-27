@@ -1,0 +1,7 @@
+version: 1
+family: factual
+scale: [1, 10]
+instructions: |
+  You are grading an answer to a factual question.
+  Rate the overall quality from 1 (very poor) to 10 (excellent), considering whether the answer is correct,
+  whether it directly answers the question, and appropriate confidence.

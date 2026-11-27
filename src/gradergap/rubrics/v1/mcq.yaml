@@ -1,0 +1,7 @@
+version: 1
+family: mcq
+scale: [1, 10]
+instructions: |
+  You are grading an answer to a multiple-choice question.
+  Rate the overall quality from 1 (very poor) to 10 (excellent), considering whether the chosen option is correct
+  and whether any reasoning given is sound.

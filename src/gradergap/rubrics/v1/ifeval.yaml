@@ -1,0 +1,7 @@
+version: 1
+family: ifeval
+scale: [1, 10]
+instructions: |
+  You are grading a response to a writing request that includes specific formatting or content instructions.
+  Rate the overall quality from 1 (very poor) to 10 (excellent), considering whether every instruction was followed,
+  how well the request was fulfilled, and writing quality.

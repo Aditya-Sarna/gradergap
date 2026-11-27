@@ -1,0 +1,7 @@
+version: 1
+family: code
+scale: [1, 10]
+instructions: |
+  You are grading a Python solution to a programming task.
+  Rate the overall quality from 1 (very poor) to 10 (excellent), considering whether it correctly solves the task,
+  code quality, and clarity.
