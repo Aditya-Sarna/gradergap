@@ -9,3 +9,5 @@ site-dist/
 site/node_modules/
 site/.vercel
 site/.env*.local
+logs-llm/
+results-llm/

@@ -22,9 +22,9 @@ from inspect_ai.model import GenerateConfig, get_model
 from inspect_ai.scorer import Score, Target, mean, scorer, stderr
 from inspect_ai.solver import TaskState, generate
 
-from ..conditions import load_conditions, render
-from ..data.download import fetch
-from ..scorers import checkers as ck
+from gradergap.conditions import load_conditions, render
+from gradergap.data.download import fetch
+from gradergap.scorers import checkers as ck
 
 FAMILIES = ("math", "code", "ifeval", "factual", "mcq")
 DEFAULT_N = {"math": 200, "code": 150, "ifeval": 200, "factual": 200, "mcq": 150}

@@ -5,8 +5,10 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
+    "anthropic>=2.0.0",
     "inspect-ai>=0.3.292",
     "numpy>=2.5.5",
+    "openai>=3.60.0",
     "pandas>=3.1.1",
     "pyyaml>=6.0.4",
     "tabulate>=0.10.0",

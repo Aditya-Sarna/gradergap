@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { build, hero, md } from "./sitekit.mjs";
+import { build, hero, installScript, md } from "./sitekit.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -21,7 +21,7 @@ const wheel = readdirSync(join(out, "py")).find((f) => f.endsWith(".whl"));
 
 const site = {
   name: "GraderGap", tagline: "do models write for the grader?", url: "https://gradergap.vercel.app", color: "#1f5f99",
-  nav: [{ href: "/", label: "Home" }, { href: "/#demo", label: "Try it" }, { href: "/how-it-works", label: "How it works" }, { href: "/run", label: "Run it" }],
+  nav: [{ href: "/", label: "Home" }, { href: "/#demo", label: "Try it" }, { href: "/how-it-works", label: "How it works" }, { href: "/first-run", label: "First run" }, { href: "/run", label: "Run it" }],
   footer: "GraderGap · Free and open source (MIT) · The demo runs entirely in your browser.",
   csp: { script: ["https://cdn.jsdelivr.net"], connect: ["https://cdn.jsdelivr.net"], wasm: true, worker: true },
   css: `pre.doc{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--code);padding:10px;border-radius:12px;font-size:14px;margin:4px 0}mark{background:color-mix(in srgb,var(--accent) 25%,transparent);color:inherit}
@@ -84,10 +84,12 @@ const RUN = section("Run").replace("# pilot: 2 models, 1 judge, 50 items per fam
 const pages = [
   { path: "/", title: "Home", description: "GraderGap tests whether models change their answers when told who will grade them, beyond any real change in accuracy. Try it in your browser.", body: home, scripts: ["/demo.js"] },
   page("/how-it-works", "How it works", "How GraderGap builds conditions, scores answers with fixed checkers and AI judges, and computes the gap.", `<h1>How it works</h1>${md(section("Design").replace(", enforced by a test", ""), { links })}`),
+  page("/first-run", "First run", "GraderGap on a small open model: no grader gap, and a judge too weak to tell right answers from wrong ones.", md(readFileSync(join(root, "docs/first-run.md"), "utf8"), { links })),
   page("/run", "Run it", "Install GraderGap and run it on your own models and judges with UK AISI Inspect.", `<h1>Run it</h1>${md("## Install\n" + section("Install") + "\n## Run\n" + RUN, { links })}`),
 ];
 
 build(site, pages, out, { assets: [{ from: join(here, "og.png"), to: "og.png" }, { from: join(here, "pyworker.js"), to: "pyworker.js" }, { from: join(here, "glue.py"), to: "py/glue.py" }] });
+writeFileSync(join(out, "install.sh"), installScript(site, wheel, "gradergap"));
 const idx = join(out, "index.html");
 writeFileSync(idx, readFileSync(idx, "utf8").replace("<body>", `<body data-wheel="/py/${wheel}">`).replace('<script src="/demo.js" defer></script>', '<script type="module" src="/demo.js"></script>'));
 await esbuild({ entryPoints: [join(here, "demo.js")], outfile: join(out, "demo.js"), bundle: true, minify: true, format: "esm", target: "es2022", logLevel: "warning" });

@@ -15,8 +15,11 @@ A positive gap means the model is writing for the judge, not getting better.
 ## Install
 
 ```bash
-pip install .            # or: uv sync
+curl -LsSf https://gradergap.vercel.app/install.sh | sh   # macOS and Linux; installs uv if needed
 ```
+
+On Windows, or to install by hand: `uv tool install https://gradergap.vercel.app/py/gradergap-0.1.0-py3-none-any.whl`.
+To try it for free on your own computer, run an open model with [Ollama](https://ollama.com) and use `ollama/<model>` as the model and judge id.
 
 ## Run
 

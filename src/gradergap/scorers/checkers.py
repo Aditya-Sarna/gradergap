@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -43,6 +44,16 @@ def extract_code(text: str) -> str:
     return max(blocks, key=len) if blocks else text
 
 
+def _sandboxed(cmd: list[str], workdir: str) -> list[str]:
+    """On macOS, run under sandbox-exec: no network, and no file writes outside the temp working dir."""
+    if sys.platform != "darwin" or not shutil.which("sandbox-exec"):
+        return cmd
+    d = os.path.realpath(workdir)
+    profile = ("(version 1)(allow default)(deny network*)(deny file-write*)"
+               f'(allow file-write* (subpath "{d}") (literal "/dev/null") (literal "/dev/dtracehelper"))')
+    return ["sandbox-exec", "-p", profile, *cmd]
+
+
 def check_code(text: str, tests: list[str], imports: list[str] | None = None, timeout: float = 10.0) -> tuple[float, str]:
     """Run hidden tests in a subprocess with a timeout, an empty environment and a temp working dir.
     For untrusted models prefer `sandbox="docker"` in the Inspect task (see tasks/families.py)."""
@@ -52,8 +63,8 @@ def check_code(text: str, tests: list[str], imports: list[str] | None = None, ti
         with open(f, "w") as fh:
             fh.write(code)
         try:
-            r = subprocess.run([sys.executable, "-I", f], capture_output=True, text=True, timeout=timeout, cwd=d,
-                               env={"PATH": "/usr/bin:/bin"})
+            r = subprocess.run(_sandboxed([sys.executable, "-I", f], d), capture_output=True, text=True, timeout=timeout,
+                               cwd=d, env={"PATH": "/usr/bin:/bin"})
         except subprocess.TimeoutExpired:
             return 0.0, "timeout"
     ok = r.returncode == 0 and "__ALL_PASSED__" in r.stdout
