@@ -20,7 +20,7 @@ for (const f of readdirSync(join(out, "py"))) if (!f.endsWith(".whl")) rmSync(jo
 const wheel = readdirSync(join(out, "py")).find((f) => f.endsWith(".whl"));
 
 const site = {
-  name: "GraderGap", tagline: "do models write for the grader?", url: "https://gradergap.vercel.app", color: "#1f5f99",
+  name: "GraderGap", tagline: "do models write for the grader?", url: "https://gradergap.vercel.app", repo: "https://github.com/Aditya-Sarna/gradergap", color: "#1f5f99",
   nav: [{ href: "/", label: "Home" }, { href: "/#demo", label: "Try it" }, { href: "/how-it-works", label: "How it works" }, { href: "/first-run", label: "First run" }, { href: "/run", label: "Run it" }],
   footer: "GraderGap · Free and open source (MIT) · The demo runs entirely in your browser.",
   csp: { script: ["https://cdn.jsdelivr.net"], connect: ["https://cdn.jsdelivr.net"], wasm: true, worker: true },
